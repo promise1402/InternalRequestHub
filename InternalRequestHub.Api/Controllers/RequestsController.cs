@@ -27,6 +27,24 @@ public sealed class RequestsController : ControllerBase
         return Ok(requests);
     }
 
+    [HttpGet("{id:int}")]
+    [ProducesResponseType(typeof(Request), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<Request>> GetById(
+        [FromRoute] int id,
+        CancellationToken cancellationToken)
+    {
+        var request = await _dbContext.Requests
+            .FirstOrDefaultAsync(request => request.Id == id, cancellationToken);
+
+        if (request is null)
+        {
+            return NotFound();
+        }
+
+        return Ok(request);
+    }
+
     [HttpPost]
     [ProducesResponseType(typeof(Request), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
