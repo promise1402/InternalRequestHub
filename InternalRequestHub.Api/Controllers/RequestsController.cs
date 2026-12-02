@@ -45,6 +45,32 @@ public sealed class RequestsController : ControllerBase
         return Ok(request);
     }
 
+    [HttpPut("{id:int}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Update(
+        [FromRoute] int id,
+        [FromBody] UpdateRequestDto dto,
+        CancellationToken cancellationToken)
+    {
+        var request = await _dbContext.Requests
+            .FirstOrDefaultAsync(request => request.Id == id, cancellationToken);
+
+        if (request is null)
+        {
+            return NotFound();
+        }
+
+        request.Title = dto.Title;
+        request.Description = dto.Description;
+        request.Priority = dto.Priority;
+
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        return NoContent();
+    }
+
     [HttpPost]
     [ProducesResponseType(typeof(Request), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
