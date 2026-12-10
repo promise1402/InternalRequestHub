@@ -71,6 +71,27 @@ public sealed class RequestsController : ControllerBase
         return NoContent();
     }
 
+    [HttpDelete("{id:int}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Delete(
+        [FromRoute] int id,
+        CancellationToken cancellationToken)
+    {
+        var request = await _dbContext.Requests
+            .FindAsync(new object?[] { id }, cancellationToken);
+
+        if (request is null)
+        {
+            return NotFound();
+        }
+
+        _dbContext.Requests.Remove(request);
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        return NoContent();
+    }
+
     [HttpPost]
     [ProducesResponseType(typeof(Request), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
